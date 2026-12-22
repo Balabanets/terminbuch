@@ -1,5 +1,6 @@
 import { book, cancel, setOutcome, setPaid } from './booking.ts';
 import type { Store } from './db.ts';
+import { addHolidays, holidays } from './holidays.ts';
 import { addAbsence, parseHours, saveService, saveSpecialist } from './manage.ts';
 import { saveSettings, settings, type Settings, type Text } from './settings.ts';
 import type { Service } from './slots.ts';
@@ -14,7 +15,7 @@ type Demo = {
 export const DEMOS: Record<string, Demo> = {
   praxis: {
     settings: {
-      name: 'Praxis am Kornspeicher', kind: 'practice', stock: 'mint', address: 'Beispielstraße 4, 12345 Musterstadt', phone: '01234 567 80', email: 'praxis@example.com',
+      name: 'Praxis am Kornspeicher', kind: 'practice', stock: 'mint', step: 30, address: 'Beispielstraße 4, 12345 Musterstadt', phone: '01234 567 80', email: 'praxis@example.com',
       about: { de: 'Physiotherapie und Ernährungsberatung', en: 'Physiotherapy and nutrition advice', uk: 'Фізіотерапія та консультації з харчування' },
     },
     services: [
@@ -32,7 +33,7 @@ export const DEMOS: Record<string, Demo> = {
   },
   salon: {
     settings: {
-      name: 'Salon Nordlicht', kind: 'shop', stock: 'rose', address: 'Beispielallee 12, 12345 Musterstadt', phone: '01234 567 81', email: 'salon@example.com', cancelHours: 12,
+      name: 'Salon Nordlicht', kind: 'shop', stock: 'rose', address: 'Beispielallee 12, 12345 Musterstadt', phone: '01234 567 81', email: 'salon@example.com', cancelHours: 12, step: 30,
       about: { de: 'Friseur für Damen und Herren', en: 'Hairdresser for women and men', uk: 'Перукарня для жінок і чоловіків' },
     },
     services: [
@@ -48,7 +49,7 @@ export const DEMOS: Record<string, Demo> = {
   },
   werkstatt: {
     settings: {
-      name: 'Werkstatt Kolbe & Tochter', kind: 'shop', stock: 'straw', pickPerson: false, address: 'Beispielweg 27, 12345 Musterstadt', phone: '01234 567 82', email: 'werkstatt@example.com',
+      name: 'Werkstatt Kolbe & Tochter', kind: 'shop', stock: 'straw', pickPerson: false, step: 30, address: 'Beispielweg 27, 12345 Musterstadt', phone: '01234 567 82', email: 'werkstatt@example.com',
       about: { de: 'Autowerkstatt für alle Marken', en: 'Car repair for all makes', uk: 'Автосервіс для всіх марок' },
     },
     services: [
@@ -86,6 +87,7 @@ export function seed(db: Store, demo: Demo, now = Date.now()) {
     const pay = ['card', 'cash', 'transfer'] as const;
     for (let d = -14; d <= 14; d++) {
       const date = addDays(today, d);
+      if (holidays(Number(date.slice(0, 4)), 'NW').some(([h]) => h === date)) continue;
       demo.people.forEach((p, i) => {
         for (const [from, to] of parseHours(p.week[weekday(date) - 1])) {
           for (let m = from; m < to; ) {
@@ -110,6 +112,7 @@ export function seed(db: Store, demo: Demo, now = Date.now()) {
         }
       });
     }
+    addHolidays(db, 'NW', now);
     const off = addDays(today, 10);
     addAbsence(db, { specialistId: people[0], start: dayStart(off, tz), end: dayStart(addDays(off, 1), tz), reason: 'Fortbildung' });
     db.run('DELETE FROM outbox'); // Vorführdaten verschicken nichts

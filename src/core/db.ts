@@ -7,9 +7,12 @@ export class UserError extends Error {
   code: string;
   constructor(code: string) {
     super(code);
+    this.name = 'UserError';
     this.code = code;
   }
 }
+/** Next.js bündelt diese Datei mehrfach, die Klasse gibt es dann mehr als einmal: deshalb am Namen erkennen, nicht mit instanceof */
+export const userError = (e: unknown) => (e instanceof Error && e.name === 'UserError' ? (e as UserError).code : null);
 
 const MIGRATIONS = [
   `

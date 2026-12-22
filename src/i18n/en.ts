@@ -5,7 +5,7 @@ const en: Dict = {
   days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
   book: {
     title: 'Book an appointment',
-    what: 'What would you like to book?', where: 'In person or by video?', onsite: 'In person', video: 'By video', who: 'With whom?', anyone: 'Anyone',
+    what: 'What would you like to book?', where: 'In person or by video?', onsite: 'In person', video: 'By video', videoShort: 'video', who: 'With whom?', anyone: 'Anyone',
     when: 'When suits you?', earlier: 'Earlier days', later: 'Later days', noSlots: 'Nothing is free on these days.', nextFree: 'Go to the next free time',
     nothing: 'Nothing is free online in the next {days} days. Please call us: {phone}', loading: 'Loading free times',
     you: 'Your details', name: 'Name', email: 'Email', emailWhy: 'We send the confirmation there.', phone: 'Phone', phoneWhy: 'For questions at short notice.', optional: 'optional',
@@ -43,7 +43,7 @@ const en: Dict = {
     history: 'Access log', acts: { view: 'Record opened', note: 'Note written', edit: 'Details changed', export: 'Data exported', erase: 'Data deleted' }, export: 'Download data', erase: 'Delete personal data', eraseAsk: 'Name, contact details and notes are deleted for good. The appointments stay in the report without a name.', eraseYes: 'Delete for good',
     duration: 'Duration in minutes', buffer: 'Break afterwards in minutes', price: 'Price in euros', priceWhy: 'Leave empty: price on request.', mode: 'Where', both: 'In person or video', about: 'In short', nameIn: 'Name ({lang})', titleIn: 'Job ({lang})', newService: 'New service', newPersonTeam: 'New team member',
     videoUrl: 'Fixed video link', does: 'Offers', hours: 'Working hours', hoursWhy: 'For example 9:00–12:30, 14:00–18:00. Leave empty for a day off.', ical: 'Calendar feed', icalWhy: 'Subscribe to this link in Google, Apple or Outlook. It shows times and services, no names.',
-    absences: 'Absences and closing days', from: 'From', to: 'To', reason: 'Reason', whole: 'Whole business', absenceHit: 'Saved. There are {n} booked appointments in this period, please move or cancel them.', accounts: 'Accounts', role: 'Role', owner: 'Owner, sees everything', staffRole: 'Staff, sees own appointments only',
+    absences: 'Absences and closing days', from: 'From', to: 'To', reason: 'Reason', whole: 'Whole business', absenceHit: 'Saved. There are {n} booked appointments in this period, please move or cancel them.', holidayFor: 'Public holidays in', holidayAdd: 'Add public holidays', holidayDone: '{n} public holidays added.', accounts: 'Accounts', role: 'Role', owner: 'Owner, sees everything', staffRole: 'Staff, sees own appointments only',
     newAccount: 'New account', newPassword: 'New password', keepPassword: 'Leave empty to keep the password.', month: 'Month', count: 'Appointments', revenue: 'Paid', openMoney: 'Unpaid', cancelled: 'Cancelled', noshow: 'Did not attend', online: 'Booked online', csv: 'Download as a table (CSV)', total: 'Total',
     mailOff: 'Email sending is not set up yet. {n} messages are waiting.', states: { waiting: 'waiting', sent: 'sent', failed: 'failed', expired: 'too old, not sent' }, kinds: { booked: 'Confirmation', moved: 'Change of time', cancelled: 'Cancellation', reminder: 'Reminder', login: 'Sign-in link', staff: 'Notice to the team' }, retry: 'Send again', noMessages: 'No messages yet.', to_: 'To',
     set: {

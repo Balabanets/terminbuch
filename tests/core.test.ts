@@ -4,6 +4,7 @@ import { createLoginLink, limit, login, openSession, sessionClient, sessionUser,
 import { book, byId, cancel, eraseClient, exportClient, move, setOutcome, setPaid, type NewBooking } from '../src/core/booking.ts';
 import { Store, UserError } from '../src/core/db.ts';
 import { clientCalendar, specialistCalendar } from '../src/core/ics.ts';
+import { addHolidays, easter, holidays } from '../src/core/holidays.ts';
 import { addAbsence, openingHours, parseHours, saveService, saveSpecialist, saveUser } from '../src/core/manage.ts';
 import { DEMOS, seed } from '../src/core/seed.ts';
 import { saveSettings, settings } from '../src/core/settings.ts';
@@ -187,6 +188,21 @@ test('Datenschutz: Auskunft und Löschen', () => {
   for (const secret of ['Lena', 'lena@', '112345', 'Allergie']) assert.ok(!rest.includes(secret), secret);
   assert.equal(byId(db, a.id)!.price, 4800, 'Umsatz bleibt');
   assert.notEqual(book(db, web({ start: at('2027-01-11', '09:00') }), a.end_at).client_id, a.client_id, 'neue Buchung, neue Akte');
+});
+
+test('Feiertage', () => {
+  assert.deepEqual([2025, 2026, 2027, 2028, 2038].map(easter), ['2025-04-20', '2026-04-05', '2027-03-28', '2028-04-16', '2038-04-25']);
+  const nw = Object.fromEntries(holidays(2027, 'NW').map(([d, n]) => [n, d]));
+  assert.equal(Object.keys(nw).length, 11);
+  assert.deepEqual([nw.Karfreitag, nw['Christi Himmelfahrt'], nw.Pfingstmontag, nw.Fronleichnam], ['2027-03-26', '2027-05-06', '2027-05-17', '2027-05-27']);
+  assert.equal(holidays(2027, 'SN').find(([, n]) => n === 'Buß- und Bettag')![0], '2027-11-17');
+  assert.equal(holidays(2027, 'BY').length, 12);
+  const { db, times } = shop();
+  assert.equal(addHolidays(db, 'NW', NOW), 11);
+  assert.equal(addHolidays(db, 'NW', NOW), 0, 'nicht doppelt');
+  saveSettings(db, { horizonDays: 365 });
+  assert.deepEqual(times('2027-05-06'), []);
+  assert.ok(times('2027-05-07').length);
 });
 
 test('Kalenderdatei', () => {

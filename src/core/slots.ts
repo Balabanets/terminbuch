@@ -68,3 +68,15 @@ export function freeSlots(
     return { date, slots: [...found.values()].sort((a, b) => a.start - b.start) };
   });
 }
+
+/** Die nächsten `count` Tage, an denen etwas frei ist, und ab wo es weitergeht */
+export function openDays(db: Store, q: { serviceId: number; specialistId?: number | null; from?: string; count: number; ignore?: number; now?: number }) {
+  const s = settings(db);
+  const today = toLocal(q.now ?? Date.now(), s.timezone).date;
+  const last = addDays(today, s.horizonDays);
+  const found: { date: string; slots: Slot[] }[] = [];
+  for (let from = q.from && q.from > today ? q.from : today; from <= last && found.length <= q.count; from = addDays(from, 14)) {
+    found.push(...freeSlots(db, { ...q, from, days: 14 }).filter((d) => d.slots.length));
+  }
+  return { days: found.slice(0, q.count), more: found[q.count]?.date ?? null };
+}

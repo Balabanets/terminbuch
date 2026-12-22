@@ -3,7 +3,7 @@ const de = {
   days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
   book: {
     title: 'Termin buchen',
-    what: 'Was möchten Sie buchen?', where: 'Vor Ort oder per Video?', onsite: 'Vor Ort', video: 'Per Video', who: 'Bei wem?', anyone: 'Egal bei wem',
+    what: 'Was möchten Sie buchen?', where: 'Vor Ort oder per Video?', onsite: 'Vor Ort', video: 'Per Video', videoShort: 'Video', who: 'Bei wem?', anyone: 'Egal bei wem',
     when: 'Wann passt es Ihnen?', earlier: 'Frühere Tage', later: 'Spätere Tage', noSlots: 'In diesen Tagen ist nichts frei.', nextFree: 'Zum nächsten freien Termin',
     nothing: 'In den nächsten {days} Tagen ist online nichts frei. Rufen Sie uns an: {phone}', loading: 'Freie Zeiten werden geladen',
     you: 'Ihre Angaben', name: 'Name', email: 'E-Mail', emailWhy: 'Dorthin kommt die Bestätigung.', phone: 'Telefon', phoneWhy: 'Für kurzfristige Rückfragen.', optional: 'freiwillig',
@@ -41,7 +41,7 @@ const de = {
     history: 'Zugriffe', acts: { view: 'Akte geöffnet', note: 'Notiz geschrieben', edit: 'Angaben geändert', export: 'Daten exportiert', erase: 'Daten gelöscht' }, export: 'Daten herunterladen', erase: 'Personendaten löschen', eraseAsk: 'Name, Kontaktdaten und Notizen werden endgültig gelöscht. Die Termine bleiben ohne Namen in der Auswertung.', eraseYes: 'Endgültig löschen',
     duration: 'Dauer in Minuten', buffer: 'Pause danach in Minuten', price: 'Preis in Euro', priceWhy: 'Leer lassen: Preis nach Aufwand.', mode: 'Wo', both: 'Vor Ort oder Video', about: 'Kurz erklärt', nameIn: 'Name ({lang})', titleIn: 'Beruf ({lang})', newService: 'Neue Leistung', newPersonTeam: 'Neue Person im Team',
     videoUrl: 'Fester Video-Link', does: 'Bietet an', hours: 'Arbeitszeiten', hoursWhy: 'Zum Beispiel 9:00–12:30, 14:00–18:00. Leer lassen heißt frei.', ical: 'Kalender-Abo', icalWhy: 'Diesen Link in Google, Apple oder Outlook abonnieren. Er zeigt Zeiten und Leistungen, keine Namen.',
-    absences: 'Abwesenheiten und Schließtage', from: 'Von', to: 'Bis', reason: 'Grund', whole: 'Ganzer Betrieb', absenceHit: 'Eingetragen. In dieser Zeit liegen {n} gebuchte Termine, bitte verlegen oder absagen.', accounts: 'Zugänge', role: 'Rolle', owner: 'Inhaber, sieht alles', staffRole: 'Mitarbeit, sieht nur eigene Termine',
+    absences: 'Abwesenheiten und Schließtage', from: 'Von', to: 'Bis', reason: 'Grund', whole: 'Ganzer Betrieb', absenceHit: 'Eingetragen. In dieser Zeit liegen {n} gebuchte Termine, bitte verlegen oder absagen.', holidayFor: 'Feiertage für', holidayAdd: 'Feiertage eintragen', holidayDone: '{n} Feiertage eingetragen.', accounts: 'Zugänge', role: 'Rolle', owner: 'Inhaber, sieht alles', staffRole: 'Mitarbeit, sieht nur eigene Termine',
     newAccount: 'Neuer Zugang', newPassword: 'Neues Passwort', keepPassword: 'Leer lassen: Passwort bleibt.', month: 'Monat', count: 'Termine', revenue: 'Bezahlt', openMoney: 'Noch offen', cancelled: 'Abgesagt', noshow: 'Nicht erschienen', online: 'Online gebucht', csv: 'Als Tabelle (CSV) herunterladen', total: 'Gesamt',
     mailOff: 'Der E-Mail-Versand ist noch nicht eingerichtet. {n} Nachrichten warten.', states: { waiting: 'wartet', sent: 'gesendet', failed: 'gescheitert', expired: 'zu alt, nicht gesendet' }, kinds: { booked: 'Bestätigung', moved: 'Verlegung', cancelled: 'Absage', reminder: 'Erinnerung', login: 'Anmeldelink', staff: 'Meldung ans Team' }, retry: 'Noch einmal senden', noMessages: 'Noch keine Nachrichten.', to_: 'An',
     set: {
