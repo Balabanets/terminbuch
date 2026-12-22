@@ -21,7 +21,9 @@ export async function resetDemo(db: Store, now = Date.now()) {
   db.tx(() => {
     db.sql.exec('PRAGMA defer_foreign_keys = ON');
     for (const { name } of db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")) db.run(`DELETE FROM "${name}"`);
-    seed(db, DEMOS[demo()!], now);
+    const { settings, ...rest } = DEMOS[demo()!];
+    // Der Betrieb ist erfunden, der Betreiber der Vorführung nicht: seine Angaben gehören in den Fuß
+    seed(db, { ...rest, settings: { ...settings, imprintUrl: process.env.DEMO_IMPRINT_URL ?? '', privacyUrl: process.env.DEMO_PRIVACY_URL ?? '' } }, now);
   });
   const p = db.get<{ id: number; name: string }>('SELECT id, name FROM specialists ORDER BY id')!;
   const base = { id: null, active: true, password };
