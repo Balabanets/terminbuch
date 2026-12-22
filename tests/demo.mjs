@@ -17,7 +17,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const p = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const firm = await (await fetch(`${base}/api/firm`)).json();
-  assert.ok(firm.services.length > 2 && firm.hours.length === 7);
+  assert.ok(firm.services.length > 2 && firm.services[0].name.de && firm.hours.length === 7);
   const { days } = await (await fetch(`${base}/api/slots?service=1`)).json();
   await p.goto(`${base}/de?service=1&start=${days.at(-1).slots.at(-1)[0]}`); // Link mit fertiger Uhrzeit
   await p.locator('.times button[aria-pressed=true]').waitFor();
