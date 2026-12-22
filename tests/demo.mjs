@@ -16,8 +16,11 @@ await new Promise((r) => setTimeout(r, 1000));
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const p = await browser.newPage({ viewport: { width: 1360, height: 900 } });
-  await p.goto(`${base}/de?service=1`);
-  await p.locator('.times button:not(.more)').last().click();
+  const firm = await (await fetch(`${base}/api/firm`)).json();
+  assert.ok(firm.services.length > 2 && firm.hours.length === 7);
+  const { days } = await (await fetch(`${base}/api/slots?service=1`)).json();
+  await p.goto(`${base}/de?service=1&start=${days.at(-1).slots.at(-1)[0]}`); // Link mit fertiger Uhrzeit
+  await p.locator('.times button[aria-pressed=true]').waitFor();
   await p.getByLabel('Name').fill('Echter Name');
   await p.getByLabel('E-Mail').fill('echt@privat.de');
   await p.getByLabel('Telefon').fill('0151 2345678');

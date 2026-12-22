@@ -15,13 +15,18 @@ const SHORT = 8;
 export default function SlotPicker({ d, lang, query, picked, onPick, refresh = 0, days, phone }: {
   d: Dict['book']; lang: Lang; query: string; picked: Picked | null; onPick: (p: Picked | null) => void; refresh?: number; days: number; phone: string;
 }) {
-  const [trail, setTrail] = useState<string[]>([]); // Anfangstage der schon geblätterten Seiten
+  const [trail, setTrail] = useState<string[]>(picked ? [picked.date] : []); // Anfangstage der schon geblätterten Seiten
   const [data, setData] = useState<Reply | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string[]>(picked ? [picked.date] : []);
   const from = trail.at(-1) ?? '';
 
-  useEffect(() => { setTrail([]); setData(null); }, [query]);
+  const [asked, setAsked] = useState(query);
+  if (asked !== query) { // andere Leistung oder Person: wieder von vorn
+    setAsked(query);
+    setTrail([]);
+    setData(null);
+  }
   useEffect(() => {
     const stop = new AbortController();
     setState('loading');

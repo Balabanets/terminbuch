@@ -10,16 +10,16 @@ import SlotPicker, { dateText, type Picked } from '../SlotPicker.tsx';
 
 export type ServiceOption = { id: number; name: string; about: string; duration: number; price: string; mode: 'onsite' | 'video' | 'both'; people: { id: number; name: string; title: string }[] };
 
-export default function Booking({ d, lang, services, firm, pickPerson, practice, privacyUrl, rule, days, places, start, demo }: {
+export default function Booking({ d, lang, services, firm, pickPerson, practice, privacyUrl, rule, days, places, start, at, demo }: {
   d: Pick<Dict, 'book' | 'card' | 'error' | 'days'>; lang: Lang; services: ServiceOption[]; firm: CardFirm; pickPerson: boolean; practice: boolean; privacyUrl: string; rule: string; days: number; places: ReactNode;
-  start: number | null; demo: boolean;
+  start: number | null; at: Picked | null; demo: boolean;
 }) {
   const t = d.book;
   const router = useRouter();
   const [serviceId, setServiceId] = useState<number | null>(start);
   const [mode, setMode] = useState<'onsite' | 'video'>('onsite');
   const [person, setPerson] = useState<number | null>(null);
-  const [slot, setSlot] = useState<Picked | null>(null);
+  const [slot, setSlot] = useState<Picked | null>(at);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [busy, begin] = useTransition();
