@@ -10,9 +10,9 @@ import SlotPicker, { dateText, type Picked } from '../SlotPicker.tsx';
 
 export type ServiceOption = { id: number; name: string; about: string; duration: number; price: string; mode: 'onsite' | 'video' | 'both'; people: { id: number; name: string; title: string }[] };
 
-export default function Booking({ d, lang, services, firm, pickPerson, practice, privacyUrl, rule, days, places, start }: {
+export default function Booking({ d, lang, services, firm, pickPerson, practice, privacyUrl, rule, days, places, start, demo }: {
   d: Pick<Dict, 'book' | 'card' | 'error' | 'days'>; lang: Lang; services: ServiceOption[]; firm: CardFirm; pickPerson: boolean; practice: boolean; privacyUrl: string; rule: string; days: number; places: ReactNode;
-  start: number | null;
+  start: number | null; demo: boolean;
 }) {
   const t = d.book;
   const router = useRouter();
@@ -117,8 +117,8 @@ export default function Booking({ d, lang, services, firm, pickPerson, practice,
             <h2 id="you">{t.you}</h2>
             <form ref={form} onSubmit={submit} className="stack" style={{ marginTop: '1rem' }} noValidate>
               <div className="fields">
-                <label className="field"><span>{t.name}</span><input name="name" autoComplete="name" required {...wrong('name')} />{why('name')}</label>
-                <label className="field"><span>{t.email}</span><input name="email" type="email" autoComplete="email" required {...wrong('email')} />{why('email', t.emailWhy)}</label>
+                <label className="field"><span>{t.name}</span><input name="name" defaultValue={demo ? 'Gast' : undefined} autoComplete="name" required {...wrong('name')} />{why('name')}</label>
+                <label className="field"><span>{t.email}</span><input name="email" type="email" defaultValue={demo ? 'gast@example.com' : undefined} autoComplete="email" required {...wrong('email')} />{why('email', t.emailWhy)}</label>
                 <label className="field"><span>{t.phone} <span className="soft">({t.optional})</span></span><input name="phone" type="tel" autoComplete="tel" {...wrong('phone')} />{why('phone', t.phoneWhy)}</label>
                 <label className="field wide"><span>{t.message} <span className="soft">({t.optional})</span></span><textarea name="message" maxLength={500} rows={3} /><small>{practice ? t.messageWhyPractice : t.messageWhyShop}</small></label>
               </div>
@@ -134,7 +134,7 @@ export default function Booking({ d, lang, services, firm, pickPerson, practice,
         <div className="counter-in" aria-live="polite">
           <Card d={d.card} days={d.days} firm={firm} data={{
             weekday: slot ? new Date(slot.date + 'T00:00:00Z').getUTCDay() || 7 : undefined,
-            date: slot ? dateText(slot.date, lang, { day: 'numeric', month: 'long' }) : undefined,
+            date: slot ? dateText(slot.date, lang, { day: 'numeric', month: 'short' }) : undefined,
             time: slot?.time, service: service && `${service.name}, ${t.minutes.replace('{n}', String(service.duration))}${mode === 'video' ? `, ${t.videoShort}` : ''}`,
             person: pickPerson ? (chosen?.name ?? (service ? t.anyone : '')) : undefined,
           }} />

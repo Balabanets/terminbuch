@@ -66,6 +66,8 @@ async function look(p, name, { full = true } = {}) {
 const step = (s) => console.log('✓', s);
 const service = { praxis: 'Ernährungsberatung, Erstgespräch', salon: 'Herrenhaarschnitt', werkstatt: 'Reifenwechsel, 4 Räder' }[demo];
 const slotButtons = (p) => p.locator('.times button:not(.more)');
+// von hinten gezählt: die ersten Zeiten liegen im Zeitraum, in dem man online nicht mehr absagen darf
+const fromEnd = async (p, n) => { await slotButtons(p).first().waitFor(); return slotButtons(p).nth(await slotButtons(p).count() - n); };
 
 try {
   // ---------- Buchen ----------
@@ -75,8 +77,7 @@ try {
   await look(p, '1-start');
   await p.getByRole('radio', { name: new RegExp(service) }).check();
   if (demo === 'praxis') await p.getByRole('radio', { name: 'Per Video' }).check();
-  await slotButtons(p).first().waitFor();
-  await slotButtons(p).nth(3).click();
+  await (await fromEnd(p, 3)).click();
   await look(p, '2-buchen');
   await p.getByLabel('Name').fill('Lena Probst');
   await p.getByLabel('E-Mail').fill('falsch');
@@ -98,7 +99,7 @@ try {
 
   // ---------- Verlegen ----------
   await p.getByRole('button', { name: 'Termin verlegen' }).click();
-  await slotButtons(p).nth(6).click();
+  await (await fromEnd(p, 5)).click();
   await p.getByRole('button', { name: 'Auf diese Zeit verlegen' }).click();
   await p.getByText('Der Termin ist verlegt.').waitFor();
   await mail('lena.probst@example.com', /^Neuer Termin/);
@@ -192,11 +193,18 @@ try {
   await look(a, '7-kalender');
   await a.locator('.appt').first().click();
   await a.locator('.panel').waitFor();
-  await a.getByRole('button', { name: 'Erschienen', exact: true }).click();
-  await a.getByRole('button', { name: 'Wieder auf offen' }).waitFor();
-  await a.getByRole('button', { name: 'Karte' }).click();
-  await a.getByText('Bezahlt, Karte').waitFor();
+  assert.equal(await a.getByRole('button', { name: 'Erschienen', exact: true }).count(), 0, 'was noch kommt, kann nicht erledigt sein');
   await look(a, '8-termin');
+  const past = new Date(Date.parse(tuesday) - 14 * 864e5).toISOString().slice(0, 10);
+  await a.goto(`${base}/de/admin?d=${past}`, { waitUntil: 'networkidle' });
+  await a.locator('.appt').first().click();
+  await a.getByRole('button', { name: 'Zurück auf gebucht' }).click();
+  await a.getByRole('button', { name: 'Erschienen', exact: true }).click();
+  await a.getByRole('button', { name: 'Zurück auf gebucht' }).waitFor();
+  const unpaid = a.getByRole('button', { name: 'Doch nicht bezahlt' });
+  if (await unpaid.count()) await unpaid.click();
+  await a.getByRole('button', { name: 'Karte' }).click();
+  await a.getByText('bezahlt, Karte').waitFor();
   await a.getByRole('link', { name: 'Akte öffnen' }).click();
   await a.getByRole('heading', { name: 'Notizen' }).waitFor();
   await a.locator('textarea[name=text]').fill('Kommt lieber vormittags.');

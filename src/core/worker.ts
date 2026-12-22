@@ -1,5 +1,6 @@
 import { byId, type Appointment } from './booking.ts';
 import { store, type Store } from './db.ts';
+import { demo, demoReset } from './demo.ts';
 import { SESSION_MAX } from './auth.ts';
 import { deliver, queueAppointmentMail } from './mail.ts';
 import { settings } from './settings.ts';
@@ -34,12 +35,14 @@ export function startWorker() {
   if (g.__worker) return;
   let busy = false;
   let cleaned = 0;
-  g.__worker = setInterval(async () => {
+  const reset = demo() ? demoReset() : null;
+  const run = async () => {
     if (busy) return;
     busy = true;
     try {
       const db = store();
       const now = Date.now();
+      if (reset) return await reset(db, now); // in der Vorführung wird nichts verschickt
       queueReminders(db, now);
       await deliver(db, now);
       if (now - cleaned > HOUR) {
@@ -51,5 +54,7 @@ export function startWorker() {
     } finally {
       busy = false;
     }
-  }, 10_000);
+  };
+  g.__worker = setInterval(run, 10_000);
+  void run();
 }

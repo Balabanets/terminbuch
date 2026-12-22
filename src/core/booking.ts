@@ -134,8 +134,9 @@ export function move(db: Store, id: number, start: number, by: 'client' | 'staff
 }
 
 /** Nach dem Termin: erschienen, nicht erschienen oder zurück auf offen */
-export function setOutcome(db: Store, id: number, status: 'booked' | 'done' | 'noshow') {
-  if (!db.run("UPDATE appointments SET status = ? WHERE id = ? AND status <> 'cancelled'", status, id).changes) throw new UserError('state');
+/** Erschienen oder nicht steht erst fest, wenn der Termin begonnen hat */
+export function setOutcome(db: Store, id: number, status: 'booked' | 'done' | 'noshow', now = Date.now()) {
+  if (!db.run("UPDATE appointments SET status = ? WHERE id = ? AND status <> 'cancelled' AND (? = 'booked' OR start_at <= ?)", status, id, status, now).changes) throw new UserError('state');
 }
 
 export function setPaid(db: Store, id: number, by: Appointment['paid_by'], now = Date.now()) {

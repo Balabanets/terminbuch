@@ -114,7 +114,7 @@ function Details({ me, id, close }: { me: Staff; id: number; close: string }) {
       <p><Link href={`/${lang}/admin/clients/${a.client_id}`}>{t.clientCard}</Link></p>
       {a.status !== 'cancelled' && (
         <>
-          <div className="row">{a.status === 'booked' ? <>{act('done', t.markDone)}{act('noshow', t.markNoshow)}</> : act('booked', t.markBooked)}</div>
+          <div className="row">{a.status === 'booked' ? <>{a.start_at <= Date.now() && <>{act('done', t.markDone)}{act('noshow', t.markNoshow)}</>}</> : act('booked', t.markBooked)}</div>
           <div>
             <h3>{price(a.price, lang, d)}: {a.paid_at ? `${t.paid}, ${t[a.paid_by!]}` : t.unpaid}</h3>
             <div className="row" style={{ marginTop: '.5rem' }}>{a.paid_at ? act('unpaid', t.setUnpaid) : (['cash', 'card', 'transfer'] as const).map((k) => act(k, t[k]))}</div>

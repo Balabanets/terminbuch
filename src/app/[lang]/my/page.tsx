@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ofClient } from '../../../core/booking.ts';
+import { demo } from '../../../core/demo.ts';
 import { say } from '../../../core/settings.ts';
-import { clientSignOut, requestLink, saveMyData } from '../../actions.ts';
+import { clientSignOut, enterDemoClient, requestLink, saveMyData } from '../../actions.ts';
 import Card from '../../Card.tsx';
 import Form from '../../Form.tsx';
 import { cardOf, hour, when } from '../../format.ts';
@@ -20,11 +21,12 @@ export default async function My({ params }: { params: Promise<{ lang: string }>
     return (
       <Split lang={lang} d={d} s={s} path="/my" card={<Card d={d.card} days={d.days} firm={firm} data={{ person: s.pickPerson ? '' : undefined }} />}>
         <h1>{t.title}</h1>
+        {demo() ? <form action={enterDemoClient} style={{ marginTop: '1.5rem' }}><input type="hidden" name="lang" value={lang} /><button className="btn">{d.demo.client}</button></form> : <>
         <p style={{ margin: '1rem 0 1.5rem' }}>{t.intro}</p>
         <Form action={requestLink} texts={d.error} ok={t.sent} submit={t.send} hideAfter>
           <input type="hidden" name="lang" value={lang} />
           <label className="field" style={{ maxWidth: '26rem' }}><span>{d.book.email}</span><input name="email" type="email" autoComplete="email" required /></label>
-        </Form>
+        </Form></>}
       </Split>
     );
   }

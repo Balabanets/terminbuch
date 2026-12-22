@@ -8,7 +8,6 @@ export default function Card({ d, days, firm, data }: { d: Dict['card']; days: s
   const gap = <span className="sr">{d.open}</span>;
   return (
     <section className="card" aria-label={d.title}>
-      {data.state && <span className="stamp">{d[data.state]}</span>}
       <header><b>{firm.name}</b><span>{firm.about}</span></header>
       <h2 style={{ fontSize: '1.0625rem' }}>{d.next}</h2>
       <div className="week" aria-hidden="true">
@@ -29,10 +28,10 @@ export default function Card({ d, days, firm, data }: { d: Dict['card']; days: s
           <dd className="narrow">{data.time ?? gap}</dd>
           {d.clock ? <dt aria-hidden="true">{d.clock}</dt> : null}
         </div>
-        {data.person !== undefined && <><dt>{d.with}</dt><dd>{data.person || gap}</dd></>}
-        <dd className="full">{data.service ?? gap}</dd>
+        {data.person !== undefined && <div className="line"><dt>{d.with}</dt><dd>{data.person || gap}</dd></div>}
+        <div className="line"><dt className="sr">{d.what}</dt><dd className="full">{data.service ?? gap}</dd></div>
       </dl>
-      {(firm.address || firm.phone) && <footer>{firm.address}{firm.address && firm.phone ? <br /> : null}{firm.phone}</footer>}
+      <footer><span>{[...firm.address.split(', '), firm.phone].filter(Boolean).map((x) => <span key={x} style={{ display: 'block' }}>{x}</span>)}</span>{data.state && <span className="stamp">{d[data.state]}</span>}</footer>
     </section>
   );
 }

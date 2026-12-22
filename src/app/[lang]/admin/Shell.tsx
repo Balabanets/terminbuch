@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { User } from '../../../core/auth.ts';
 import type { Store } from '../../../core/db.ts';
+import { demo } from '../../../core/demo.ts';
 import { mailReady } from '../../../core/mail.ts';
 import type { Lang, Settings } from '../../../core/settings.ts';
 import type { Dict } from '../../../i18n/index.ts';
@@ -15,7 +16,7 @@ export default function Shell({ at, staff, children }: { at: string; staff: Staf
   const people = s.kind === 'practice' ? t.clientsPractice : t.clientsShop;
   const links: [path: string, label: string][] = [['', t.calendar], ['/clients', people], ['/team', t.team], ['/report', t.report],
     ...(user.role === 'owner' ? ([['/services', t.services], ['/messages', t.messages], ['/settings', t.settings]] as [string, string][]) : [])];
-  const waiting = mailReady() ? 0 : db.get<{ n: number }>("SELECT count(*) n FROM outbox WHERE channel = 'email' AND state = 'waiting'")!.n;
+  const waiting = mailReady() || demo() ? 0 : db.get<{ n: number }>("SELECT count(*) n FROM outbox WHERE channel = 'email' AND state = 'waiting'")!.n;
   return (
     <div className={`stock-${s.stock}`}>
       <nav className="admin-top">

@@ -2,14 +2,15 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { audit, closeSession, login, type Client } from '../../../core/auth.ts';
+import { audit, closeSession, login, openSession, type Client } from '../../../core/auth.ts';
 import { book, cancel, cleanContact, eraseClient, move, setOutcome, setPaid } from '../../../core/booking.ts';
 import { store, UserError } from '../../../core/db.ts';
+import { demo, guest } from '../../../core/demo.ts';
 import { addHolidays, STATES } from '../../../core/holidays.ts';
 import { addAbsence, parseHours, saveService, saveSpecialist, saveUser } from '../../../core/manage.ts';
 import { isLang, saveSettings, settings, type Settings } from '../../../core/settings.ts';
 import { addDays, dayStart, isDate, parseClock, toUtc } from '../../../core/time.ts';
-import { attempt, dropSession, int, ip, mayOpenClient, ownAppointment, setSession, staff, str, text3, type Result } from '../../server.ts';
+import { attempt, dropSession, int, ip, mayOpenClient, notInDemo, ownAppointment, setSession, staff, str, text3, type Result } from '../../server.ts';
 
 const langOf = (f: FormData) => (isLang(str(f, 'lang')) ? str(f, 'lang') : 'de');
 /** Führt eine Änderung aus und baut danach die Seite neu auf */
@@ -22,6 +23,13 @@ const change = (fn: () => Promise<string | void>) => attempt(async () => {
 export async function signIn(_: Result, f: FormData): Promise<Result> {
   const r = await attempt(async () => setSession('team', await login(store(), str(f, 'email'), String(f.get('password') ?? ''), await ip())));
   if (r.error) return r;
+  redirect(`/${langOf(f)}/admin`);
+}
+/** Nur in der Vorführung: ohne Passwort als Leitung oder als Mitarbeiter hinein */
+export async function enterDemo(f: FormData) {
+  if (!demo()) return;
+  const u = store().get<{ id: number }>('SELECT id FROM users WHERE role = ? ORDER BY id', str(f, 'as') === 'staff' ? 'staff' : 'owner');
+  if (u) await setSession('team', openSession(store(), { userId: u.id }));
   redirect(`/${langOf(f)}/admin`);
 }
 export async function signOut(f: FormData) {
@@ -48,8 +56,8 @@ export async function createAppointment(_: Result, f: FormData): Promise<Result>
     if (clientId && !known) throw new UserError('state');
     const a = book(db, {
       serviceId: int(f, 'service') ?? 0, specialistId: user.role === 'owner' ? int(f, 'person') : user.specialist_id, start: moment(f), mode: str(f, 'mode') === 'video' ? 'video' : 'onsite',
-      contact: known ? { name: known.name, email: known.email ?? '', phone: known.phone } : { name: str(f, 'name'), email: str(f, 'email'), phone: str(f, 'phone') },
-      clientId, message: str(f, 'message', 500), lang: isLang(known?.lang) ? known.lang : 'de', source: 'staff',
+      contact: known ? { name: known.name, email: known.email ?? '', phone: known.phone } : demo() ? guest(db) : { name: str(f, 'name'), email: str(f, 'email'), phone: str(f, 'phone') },
+      clientId, message: demo() ? '' : str(f, 'message', 500), lang: isLang(known?.lang) ? known.lang : 'de', source: 'staff',
     });
     target = `/${langOf(f)}/admin?d=${str(f, 'date')}&a=${a.id}`;
   });
@@ -73,6 +81,7 @@ export async function changeAppointment(_: Result, f: FormData): Promise<Result>
 }
 
 async function client(f: FormData) {
+  notInDemo();
   const { db, user } = await staff();
   const id = int(f, 'id') ?? 0;
   if (!mayOpenClient(user, id)) throw new UserError('forbidden');
@@ -129,6 +138,7 @@ export async function storeSpecialist(_: Result, f: FormData): Promise<Result> {
 }
 export async function storeAbsence(_: Result, f: FormData): Promise<Result> {
   return change(async () => {
+    notInDemo();
     const { db, user } = await staff();
     const from = str(f, 'from');
     const to = str(f, 'to') || from;
@@ -147,6 +157,7 @@ export async function storeHolidays(_: Result, f: FormData): Promise<Result> {
 }
 export async function removeAbsence(f: FormData) {
   await change(async () => {
+    notInDemo();
     const { db, user } = await staff();
     db.run('DELETE FROM absences WHERE id = ? AND (? IS NULL OR specialist_id = ?)', int(f, 'id'), user.role === 'owner' ? null : user.specialist_id, user.specialist_id);
   });

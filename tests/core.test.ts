@@ -180,7 +180,8 @@ test('Datenschutz: Auskunft und Löschen', () => {
   assert.equal(data.appointments[0].start, '2027-01-05 09:00');
   assert.equal(data.appointments[0].price, 48);
   assert.throws(() => eraseClient(db, a.client_id, NOW), code('hasOpen'));
-  setOutcome(db, a.id, 'done');
+  assert.throws(() => setOutcome(db, a.id, 'done', NOW), code('state'), 'der Termin war noch nicht');
+  setOutcome(db, a.id, 'done', a.end_at);
   const s = openSession(db, { clientId: a.client_id });
   eraseClient(db, a.client_id, a.end_at);
   assert.equal(sessionClient(db, s), undefined);

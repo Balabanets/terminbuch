@@ -1,0 +1,14 @@
+services:
+  terminbuch:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports: ['127.0.0.1:3040:3040'] # davor gehört ein Proxy mit HTTPS
+    volumes: ['daten:/data']
+    read_only: true
+    tmpfs: ['/tmp', '/app/.next/cache']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 400m
+volumes:
+  daten:

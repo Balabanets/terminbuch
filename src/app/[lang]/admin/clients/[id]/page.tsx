@@ -41,7 +41,7 @@ export default async function ClientCard({ params }: { params: Promise<{ lang: s
           {notes.length > 0 ? <ul className="list" style={{ marginTop: '1.25rem' }}>{notes.map((n) => <li key={n.id} style={{ display: 'block' }}><span className="small soft">{when(n.created_at, lang, s.timezone, full)}, {n.author}</span><p style={{ whiteSpace: 'pre-wrap' }}>{n.text}</p></li>)}</ul> : <p style={{ marginTop: '1rem' }} className="soft">{t.noNotes}</p>}
         </section>
         <section>
-          <h2 style={{ marginBottom: '1rem' }}>{d.my.data}</h2>
+          <h2 style={{ marginBottom: '1rem' }}>{t.contact}</h2>
           <Form action={editClient} texts={d.error} ok={t.saved} submit={t.save} className="btn plain compact">{key}
             <label className="field"><span>{d.book.name}</span><input name="name" defaultValue={c.name} required /></label>
             <label className="field"><span>{d.book.email}</span><input name="email" type="email" defaultValue={c.email ?? ''} /></label>

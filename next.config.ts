@@ -17,7 +17,6 @@ const config: NextConfig = {
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'no-referrer' }, // die Terminlinks sind geheim
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-      ...(process.env.PUBLIC_URL?.startsWith('https') ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
     ],
   }],
 };

@@ -1,3 +1,4 @@
+import { demo } from '../../core/demo.ts';
 import { allServices, allSpecialists } from '../../core/manage.ts';
 import { say } from '../../core/settings.ts';
 import { price } from '../format.ts';
@@ -18,7 +19,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
     <Split lang={lang} d={d} s={s} path="" booking>
       <Booking d={{ book: d.book, card: d.card, error: d.error, days: d.days }} lang={lang} services={services} firm={firmCard({ lang, s })} pickPerson={s.pickPerson} practice={s.kind === 'practice'}
         privacyUrl={s.privacyUrl} rule={s.cancelHours ? d.book.cancelRule.replace('{hours}', String(s.cancelHours)) : d.book.cancelNone} days={s.horizonDays}
-        places={<Places d={d} />} start={services.some((v) => v.id === wanted) ? wanted : null} />
+        places={<Places d={d} />} demo={!!demo()} start={services.some((v) => v.id === wanted) ? wanted : null} />
     </Split>
   );
 }

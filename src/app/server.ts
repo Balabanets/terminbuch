@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { SESSION_MAX, sessionClient, sessionUser, type User } from '../core/auth.ts';
 import { byId, type AppointmentView } from '../core/booking.ts';
 import { store, userError, UserError } from '../core/db.ts';
+import { demo } from '../core/demo.ts';
 import { isLang, publicUrl, settings, type Lang, type Text } from '../core/settings.ts';
 import { dict } from '../i18n/index.ts';
 
@@ -35,7 +36,12 @@ export async function staffPage(params: Promise<{ lang: string }>, ownerOnly = f
 export async function staff(ownerOnly = false) {
   const user = await currentUser();
   if (!user || (ownerOnly && user.role !== 'owner')) throw new UserError('forbidden');
+  if (ownerOnly) notInDemo();
   return { db: store(), user };
+}
+/** Alles, womit ein Besucher der Vorführung Texte oder Einstellungen für andere hinterlassen könnte */
+export function notInDemo() {
+  if (demo()) throw new UserError('demo');
 }
 /** Mitarbeitende sehen nur ihre eigenen Termine, der Inhaber alles */
 export const scope = (u: User) => (u.role === 'owner' ? null : u.specialist_id!);

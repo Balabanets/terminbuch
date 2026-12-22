@@ -73,6 +73,8 @@ button:disabled { cursor: default; opacity: .55; }
 .places table { border-collapse: collapse; }
 .places td, .places th { padding: .1rem 1rem .1rem 0; text-align: left; font-weight: 400; vertical-align: top; }
 
+.demo { background: var(--ink); color: #fff; padding: .55rem clamp(1rem, 3vw, 2.5rem); font-size: .9375rem; }
+
 /* Terminkarte */
 .card { background: var(--stock); padding: 1.5rem 1.6rem 1.35rem; border-radius: 3px; box-shadow: 0 1px 0 rgb(29 36 64 / .25), 0 14px 24px -14px rgb(29 36 64 / .45); position: relative; }
 .card header { display: flex; flex-direction: column; border-bottom: 1.5px solid var(--ink); padding-bottom: .8rem; margin-bottom: .9rem; }
@@ -83,13 +85,15 @@ button:disabled { cursor: default; opacity: .55; }
 .card .week path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: circle .45s ease-out; }
 @keyframes circle { from { stroke-dashoffset: 1; } }
 .card dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem .6rem; }
+.card .line { display: contents; }
 .card dt { padding-top: .3rem; }
 .card dd { border-bottom: 1.5px dotted rgb(29 36 64 / .55); min-height: 2.1rem; padding-top: .3rem; color: var(--pen); font-style: italic; font-weight: 500; overflow-wrap: anywhere; }
 .card .date { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0 .6rem; }
+.card .date dd { white-space: nowrap; }
 .card .date dd:last-of-type { min-width: 3.4rem; text-align: center; }
 .card .full { grid-column: 1 / -1; }
-.card footer { margin-top: 1rem; font-size: .9rem; line-height: 1.4; }
-.card .stamp { position: absolute; right: 1.1rem; top: 4.3rem; padding: .1rem .7rem; border: 3px solid var(--red); border-radius: 4px; color: var(--red); font-weight: 600; font-size: 1.25rem; transform: rotate(-9deg); opacity: .9; background: var(--stock); z-index: 1; }
+.card footer { margin-top: 1rem; font-size: .9rem; line-height: 1.4; display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem; }
+.card .stamp { flex: none; padding: .1rem .6rem; border: 3px solid; border-radius: 4px; color: #9c1c1c; font-weight: 600; font-size: 1.2rem; transform: rotate(-9deg); }
 
 /* Leistungen als Preisliste */
 .prices { margin-top: .9rem; border-top: 1.5px solid var(--ink); }
@@ -126,6 +130,7 @@ button:disabled { cursor: default; opacity: .55; }
 .facts dd { font-weight: 500; overflow-wrap: anywhere; }
 .list { border-top: 1.5px solid var(--ink); margin-top: .9rem; }
 .list > li { padding: .8rem 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; justify-content: space-between; }
+.list > li > :first-child:not(:last-child) { flex: 1 1 11rem; min-width: 0; }
 .trap { position: absolute; left: -9999px; }
 
 @media (max-width: 62rem) {
@@ -191,6 +196,7 @@ button:disabled { cursor: default; opacity: .55; }
 .cal-off span { background: #f3f5f6; padding: 0 .25rem; position: relative; z-index: 2; }
 .cal-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--red); pointer-events: none; z-index: 3; }
 .appt { position: absolute; left: 3px; right: 3px; overflow: hidden; padding: 2px .45rem; background: var(--stock); border-left: 4px solid var(--ink); border-radius: 2px; color: var(--ink); text-decoration: none; font-size: .9rem; line-height: 1.25; z-index: 2; }
+.appt::after { content: ''; position: absolute; inset: auto 0 0; height: 1.5px; background: #fff; }
 .appt:hover { color: var(--ink); box-shadow: 0 0 0 2px var(--pen); }
 .appt[aria-current] { box-shadow: 0 0 0 3px var(--pen); }
 .appt.done { background: #e4e8ea; border-color: #8a92a6; }

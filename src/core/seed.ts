@@ -67,8 +67,9 @@ export const DEMOS: Record<string, Demo> = {
   },
 };
 
-const NAMES = ['Lena Hoffmann', 'Karim Yilmaz', 'Petra Schuster', 'Oleh Bondarenko', 'Sabine Krüger', 'Tom Albrecht', 'Nina Kowalska', 'Dirk Baumann', 'Emine Aydin', 'Paul Richter',
-  'Iryna Savchuk', 'Markus Lehmann', 'Julia Brandt', 'Ali Demir', 'Heike Vogt', 'Stefan Busch', 'Marta Nowak', 'Felix Arnold', 'Ute Seidel', 'Daria Melnyk'];
+const FIRST = ['Lena', 'Karim', 'Petra', 'Oleh', 'Sabine', 'Tom', 'Nina', 'Dirk', 'Emine', 'Paul', 'Iryna', 'Markus', 'Julia', 'Ali', 'Heike', 'Stefan', 'Marta', 'Felix', 'Ute', 'Daria', 'Jan', 'Aylin', 'Georg'];
+const LAST = ['Hoffmann', 'Yilmaz', 'Schuster', 'Bondarenko', 'Krüger', 'Albrecht', 'Kowalska', 'Baumann', 'Aydin', 'Richter', 'Savchuk', 'Lehmann', 'Brandt', 'Demir', 'Vogt', 'Busch', 'Nowak', 'Arnold', 'Seidel', 'Melnyk', 'Peters', 'Kaya', 'Lindner'];
+const PEOPLE = 110;
 
 /** Erfundener Betrieb mit vier Wochen Kalender. Nur für eine leere Datenbank. */
 export function seed(db: Store, demo: Demo, now = Date.now()) {
@@ -88,6 +89,7 @@ export function seed(db: Store, demo: Demo, now = Date.now()) {
     for (let d = -14; d <= 14; d++) {
       const date = addDays(today, d);
       if (holidays(Number(date.slice(0, 4)), 'NW').some(([h]) => h === date)) continue;
+      const seen = new Set<number>();
       demo.people.forEach((p, i) => {
         for (const [from, to] of parseHours(p.week[weekday(date) - 1])) {
           for (let m = from; m < to; ) {
@@ -96,15 +98,19 @@ export function seed(db: Store, demo: Demo, now = Date.now()) {
             if (m + duration > to) break;
             const start = toUtc(date, m, tz)!;
             if (rnd(10) < (d < 0 ? 8 : d < 5 ? 6 : 3)) {
-              const c = rnd(NAMES.length);
+              let c = rnd(PEOPLE);
+              while (seen.has(c)) c = (c + 1) % PEOPLE; // niemand kommt zweimal am selben Tag
+              seen.add(c);
               const a = book(db, {
                 serviceId: services[k], specialistId: people[i], start, mode: mode === 'both' && rnd(2) ? 'video' : 'onsite', lang: 'de', source: 'staff',
-                contact: { name: NAMES[c], email: `kunde${c + 1}@example.com`, phone: `01234 5550${c + 10}` },
+                contact: { name: `${FIRST[c % FIRST.length]} ${LAST[(c * 5 + Math.floor(c / FIRST.length)) % LAST.length]}`, email: `kunde${c + 1}@example.com`, phone: `01234 555${c + 100}` },
               }, Math.min(now, start) - (2 + rnd(6)) * DAY);
+              if (rnd(5) < 3) db.run("UPDATE appointments SET source = 'web' WHERE id = ?", a.id);
               if (rnd(14) === 0) cancel(db, a.id, 'staff', Math.min(now, start) - DAY);
               else if (a.end_at < now) {
-                setOutcome(db, a.id, rnd(15) === 0 ? 'noshow' : 'done');
-                if (rnd(8)) setPaid(db, a.id, pay[rnd(3)], a.end_at);
+                const came = rnd(15) > 0;
+                setOutcome(db, a.id, came ? 'done' : 'noshow', now);
+                if (came && rnd(12)) setPaid(db, a.id, pay[rnd(3)], a.end_at);
               }
             }
             m += Math.ceil((duration + buffer) / 15) * 15;
@@ -113,7 +119,8 @@ export function seed(db: Store, demo: Demo, now = Date.now()) {
       });
     }
     addHolidays(db, 'NW', now);
-    const off = addDays(today, 10);
+    let off = addDays(today, 8);
+    while (!parseHours(demo.people[0].week[weekday(off) - 1]).length || holidays(Number(off.slice(0, 4)), 'NW').some(([h]) => h === off)) off = addDays(off, 1);
     addAbsence(db, { specialistId: people[0], start: dayStart(off, tz), end: dayStart(addDays(off, 1), tz), reason: 'Fortbildung' });
     db.run('DELETE FROM outbox'); // Vorführdaten verschicken nichts
   });

@@ -1,13 +1,14 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { closeSession, createLoginLink, limit, useLoginLink, type Client } from '../core/auth.ts';
+import { closeSession, createLoginLink, limit, openSession, useLoginLink, type Client } from '../core/auth.ts';
 import { book, byUid, cancel, changeable, cleanContact, move, type Contact } from '../core/booking.ts';
 import { store, UserError } from '../core/db.ts';
+import { demo, guest } from '../core/demo.ts';
 import { queueLoginMail } from '../core/mail.ts';
 import { isLang, settings, type Lang } from '../core/settings.ts';
 import { HOUR, MIN } from '../core/time.ts';
-import { attempt, currentClient, dropSession, ip, setSession, str, type Result } from './server.ts';
+import { attempt, currentClient, dropSession, ip, notInDemo, setSession, str, type Result } from './server.ts';
 
 const lang = (l: unknown): Lang => (isLang(l) ? l : 'de');
 
@@ -18,10 +19,10 @@ export async function bookAction(b: BookingInput): Promise<Result> {
     if (b.trap) throw new UserError('unknown'); // unsichtbares Feld, das nur Programme ausfüllen
     const db = store();
     limit(db, `book:${await ip()}`, 12, HOUR);
-    const contact = { name: String(b.contact?.name ?? ''), email: String(b.contact?.email ?? ''), phone: String(b.contact?.phone ?? '') };
+    const contact = demo() ? guest(db) : { name: String(b.contact?.name ?? ''), email: String(b.contact?.email ?? ''), phone: String(b.contact?.phone ?? '') };
     return book(db, {
       serviceId: Number(b.serviceId), specialistId: settings(db).pickPerson && b.specialistId ? Number(b.specialistId) : null, start: Number(b.start),
-      mode: b.mode === 'video' ? 'video' : 'onsite', lang: lang(b.lang), source: 'web', contact, message: String(b.message ?? ''),
+      mode: b.mode === 'video' ? 'video' : 'onsite', lang: lang(b.lang), source: 'web', contact, message: demo() ? '' : String(b.message ?? ''),
     }).uid;
   });
 }
@@ -45,6 +46,7 @@ export async function moveAction(uid: string, start: number): Promise<Result> {
 
 export async function requestLink(_: Result, f: FormData): Promise<Result> {
   return attempt(async () => {
+    notInDemo();
     const db = store();
     const email = str(f, 'email').toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new UserError('email');
@@ -54,6 +56,13 @@ export async function requestLink(_: Result, f: FormData): Promise<Result> {
     if (c) queueLoginMail(db, c, createLoginLink(db, c.id), lang(str(f, 'lang')));
     // immer dieselbe Antwort: sonst könnte man herausfinden, wer hier in Behandlung ist
   });
+}
+/** Nur in der Vorführung: als erfundene Kundin mit mehreren kommenden Terminen hinein */
+export async function enterDemoClient(f: FormData) {
+  if (!demo()) return;
+  const c = store().get<{ id: number }>("SELECT client_id id FROM appointments WHERE status = 'booked' AND start_at > ? GROUP BY client_id ORDER BY count(*) DESC, client_id", Date.now());
+  if (c) await setSession('client', openSession(store(), { clientId: c.id }));
+  redirect(`/${lang(str(f, 'lang'))}/my`);
 }
 export async function useLink(l: string, token: string): Promise<Result> {
   const r = await attempt(async () => {
@@ -72,6 +81,7 @@ export async function clientSignOut(f: FormData) {
 }
 export async function saveMyData(_: Result, f: FormData): Promise<Result> {
   return attempt(async () => {
+    notInDemo();
     const c = await currentClient();
     if (!c) throw new UserError('forbidden');
     const { name, phone } = cleanContact({ name: str(f, 'name'), email: c.email ?? '', phone: str(f, 'phone') }, false);

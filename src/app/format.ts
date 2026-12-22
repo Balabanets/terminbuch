@@ -15,7 +15,7 @@ export const hour = (ms: number, tz: string) => clock(toLocal(ms, tz).minutes);
 
 export const cardOf = (a: AppointmentView, lang: Lang, d: Dict, s: Settings): CardData => ({
   weekday: weekday(toLocal(a.start_at, s.timezone).date),
-  date: when(a.start_at, lang, s.timezone, { day: 'numeric', month: 'long' }),
+  date: when(a.start_at, lang, s.timezone, { day: 'numeric', month: 'short' }),
   time: hour(a.start_at, s.timezone),
   person: s.pickPerson ? a.specialist : undefined,
   service: `${say(a.service, lang)}, ${d.book.minutes.replace('{n}', String(Math.round((a.end_at - a.start_at) / 60_000)))}${a.mode === 'video' ? `, ${d.book.videoShort}` : ''}`,
